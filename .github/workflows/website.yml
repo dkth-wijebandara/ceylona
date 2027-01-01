@@ -1,5 +1,5 @@
 # Goes to .github/workflows/website.yml in the repository.
-# Every time a new site-1.zip or site-2.zip is uploaded, the website is unpacked and put online again.
+# Every time new site-1.zip, site-2.zip ... are uploaded, the website is unpacked and put online again.
 name: Website
 on:
   push:
@@ -23,8 +23,7 @@ jobs:
       - name: Unpack
         run: |
           mkdir out
-          unzip -oq site-1.zip -d out
-          unzip -oq site-2.zip -d out
+          for z in site-*.zip; do unzip -oq "$z" -d out; done
           address="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           sed -i "s#property=\"og:image\" content=\"img/share.jpg\"#property=\"og:image\" content=\"$address/img/share.jpg\"#" out/index.html
           grep -q "$address/img/share.jpg" out/index.html
