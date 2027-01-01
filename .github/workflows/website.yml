@@ -1,0 +1,35 @@
+# Goes to .github/workflows/website.yml in the repository.
+# Every time a new site-1.zip or site-2.zip is uploaded, the website is unpacked and put online again.
+name: Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          mkdir out
+          unzip -oq site-1.zip -d out
+          unzip -oq site-2.zip -d out
+          address="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          sed -i "s#property=\"og:image\" content=\"img/share.jpg\"#property=\"og:image\" content=\"$address/img/share.jpg\"#" out/index.html
+          grep -q "$address/img/share.jpg" out/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: pages
+        uses: actions/deploy-pages@v4
